@@ -49,10 +49,6 @@ else
 }
 
 @code {
-    // private int _gridX = 0;
-    // private int _gridY = 0;
-    // private bool _canBeDropped = false;
-
     private ElementReference _gridElement;
 
     private string GetAnchorageStyle() =>
@@ -60,30 +56,7 @@ else
 
     protected override async Task OnInitializedAsync() => await LoadInitalDataAsync();
 
-    private async Task HandleDragOver(DragEventArgs args)
-    {
-        // if (State.DraggingVessel == null)
-        // {
-        //     return;
-        // }
-
-        // var id = State.DraggingVessel.Id;
-        // var height = State.DraggingVessel.Size.Height;
-        // var width = State.DraggingVessel.Size.Width;
-        // var coordinates = await JSRuntime.InvokeAsync<Coordinates>("getGridCoords", args, _gridElement);
-        // var gridCoordinates = new GridCoordinates
-        // {
-        //     RowStart = coordinates.Row,
-        //     RowEnd = coordinates.Row + height,
-        //     ColStart = coordinates.Col,
-        //     ColEnd = coordinates.Col + width
-        // };
-        // _canBeDropped = State.VesselCanBeDropped(id, gridCoordinates);
-
-        // _gridX = coordinates.Row;
-        // _gridY = coordinates.Col;
-        // var a = 0;
-    }
+    private async Task HandleDragOver(DragEventArgs args) { }
 
     private async Task HandleDrop(DragEventArgs args)
     {
