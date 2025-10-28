@@ -1,0 +1,102 @@
+﻿@page "/"
+@inject IBinPackService State
+@inject IJSRuntime JSRuntime
+
+@if (State.IsLoading)
+{
+    <div class="loading-container">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p>Loading data...</p>
+    </div>
+}
+else
+{
+    <div id="mainContainer">
+        <div id="dropZoneContainer">
+            <div id="dropZone" @ref="_gridElement" @ondragover="HandleDragOver" @ondragover:preventDefault="true" @ondrop="HandleDrop" class="grid drop-zone" style="@GetAnchorageStyle()">
+                @foreach (var vessel in State.GetAnchorageVessels())
+                {
+                    <DraggableVessel Vessel="vessel" />
+                }
+            </div>
+            <div id="managementPanel">
+                @if (State.GetAvailableVessels().Any())
+                {
+                    <div id="statusPanel">
+                        Status (Vessels remaining):
+                        @foreach (var kvp in State.GetOverallStatus())
+                        {
+                            <div>@kvp.Value @kvp.Key</div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div>You did it!</div>
+                }
+                <button id="btnTryAgain" @onclick="HandleTryAgainButtonClick">Try again!</button>
+            </div>
+        </div>
+        <div id="sourceZone" class="grid source-zone">
+            @foreach (var vessel in State.GetAvailableVessels())
+            {
+                <DraggableVessel Vessel="vessel" />
+            }
+        </div>
+    </div>
+}
+
+@code {
+    // private int _gridX = 0;
+    // private int _gridY = 0;
+    // private bool _canBeDropped = false;
+
+    private ElementReference _gridElement;
+
+    private string GetAnchorageStyle() =>
+        $"grid-template-columns: repeat({State.AnchorageSize.Width}, 25px); grid-template-rows: repeat({State.AnchorageSize.Height}, 25px);";
+
+    protected override async Task OnInitializedAsync() => await LoadInitalDataAsync();
+
+    private async Task HandleDragOver(DragEventArgs args)
+    {
+        // if (State.DraggingVessel == null)
+        // {
+        //     return;
+        // }
+
+        // var id = State.DraggingVessel.Id;
+        // var height = State.DraggingVessel.Size.Height;
+        // var width = State.DraggingVessel.Size.Width;
+        // var coordinates = await JSRuntime.InvokeAsync<Coordinates>("getGridCoords", args, _gridElement);
+        // var gridCoordinates = new GridCoordinates
+        // {
+        //     RowStart = coordinates.Row,
+        //     RowEnd = coordinates.Row + height,
+        //     ColStart = coordinates.Col,
+        //     ColEnd = coordinates.Col + width
+        // };
+        // _canBeDropped = State.VesselCanBeDropped(id, gridCoordinates);
+
+        // _gridX = coordinates.Row;
+        // _gridY = coordinates.Col;
+        // var a = 0;
+    }
+
+    private async Task HandleDrop(DragEventArgs args)
+    {
+        var draggingVesselId = State.DraggingVesselId;
+        if (draggingVesselId == null)
+        {
+            return;
+        }
+        var coordinates = await JSRuntime.InvokeAsync<DropCoordinates>("getGridDropCoordinates", args, _gridElement);
+        State.DropVessel(draggingVesselId.Value, coordinates);
+    }
+
+    private async Task HandleTryAgainButtonClick(MouseEventArgs args) => await LoadInitalDataAsync();
+
+    private async Task LoadInitalDataAsync() => await State.LoadInitialDataAsync();
+}

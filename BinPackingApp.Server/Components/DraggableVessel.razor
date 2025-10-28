@@ -1,0 +1,43 @@
+﻿@inject IBinPackService _binPackService
+
+<div draggable="true"
+     @ondragstart="HandleDragStart"
+     @ondragend="HandleDragEnd"
+     @ondblclick="HandleDblClick"
+     class="rect"
+     style="@GetShipStyle()">
+    @GetShipText()
+</div>
+
+@code {
+    [Parameter]
+    public Vessel Vessel { get; set; }
+
+    private string GetShipStyle() => Vessel.IsAtAnchorage
+        ? GetAchorageShipStyle()
+        : GetAvailableShipStyle();
+
+    private string GetAvailableShipStyle() =>
+        $"grid-column-end: span {Vessel.GridCoordinates.ColEnd}; grid-row-end: span {Vessel.GridCoordinates.RowEnd};";
+
+    private string GetAchorageShipStyle() =>
+        $"grid-row-start: {Vessel.GridCoordinates.RowStart + 1}; grid-row-end: {Vessel.GridCoordinates.RowEnd + 1}; grid-column-start: {Vessel.GridCoordinates.ColStart + 1}; grid-column-end: {Vessel.GridCoordinates.ColEnd + 1};";
+
+    private string GetShipText() =>
+        $"{Vessel.Size.Width}x{Vessel.Size.Height}";
+
+    private void HandleDragStart(DragEventArgs e)
+    {
+        _binPackService.DraggingVesselId = Vessel.Id;
+    }
+
+    private void HandleDragEnd(DragEventArgs e)
+    {
+        _binPackService.DraggingVesselId = null;
+    }
+
+    private void HandleDblClick(MouseEventArgs args)
+    {
+        _binPackService.RotateVessel(Vessel);
+    }
+}
